@@ -30,7 +30,13 @@ from tools import default_registry
 class Agent:
     def __init__(self, config: Config) -> None:
         self.config = config
-        self.llm = LLMClient(model=config.model, api_key=config.api_key)
+        self.llm = LLMClient(
+            model=config.model,
+            account_id=config.cf_account_id,
+            gateway_id=config.cf_gateway_id,
+            api_token=config.cf_api_token,
+            aig_token=config.cf_aig_token,
+        )
         self.tools = default_registry()
         # The running conversation. Starts with the system prompt.
         self.messages: list[dict[str, Any]] = [
@@ -40,8 +46,7 @@ class Agent:
     # --- Public entry point -------------------------------------------------
 
     def run(self) -> None:
-        """Interactive REPL: read a line, let the agent work, repeat."""
-        print("coding-agent ready. Type a task (Ctrl-D to quit).")
+        print("Hello! I'm a coding agent. Type a task (Ctrl-D to quit).")
         while True:
             try:
                 user_input = input("\n> ")
@@ -68,8 +73,13 @@ class Agent:
                 tools=self.tools.schemas(),
             )
 
-            # Record what the model said.
-            self.messages.append({"role": "assistant", "content": response.text})
+            self.messages.append(
+                {
+                    "role": "assistant",
+                    "content": response.text,
+                    "tool_calls": response.tool_calls,
+                }
+            )
 
             # No tool calls => the model is done with this task.
             if not response.tool_calls:

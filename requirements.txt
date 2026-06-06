@@ -1,0 +1,6 @@
+# We call the Cloudflare Workers AI REST API directly (a plain POST),
+# routed through the AI Gateway via the cf-aig-gateway-id header.
+requests>=2.31.0
+
+# Load secrets from a .env file into the environment.
+python-dotenv>=1.0.0

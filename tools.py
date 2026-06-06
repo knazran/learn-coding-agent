@@ -60,12 +60,15 @@ class ToolRegistry:
         self._tools[tool.name] = tool
 
     def schemas(self) -> list[dict[str, Any]]:
-        """The list of tool schemas to pass to the model."""
+        """The list of tool schemas to pass to the model (OpenAI format)."""
         return [
             {
-                "name": t.name,
-                "description": t.description,
-                "input_schema": t.parameters,
+                "type": "function",
+                "function": {
+                    "name": t.name,
+                    "description": t.description,
+                    "parameters": t.parameters,
+                },
             }
             for t in self._tools.values()
         ]
